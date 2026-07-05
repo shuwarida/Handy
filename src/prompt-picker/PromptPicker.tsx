@@ -11,6 +11,11 @@ const PromptPicker: React.FC = () => {
   );
   const [selectedIndex, setSelectedIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
+  // The window reopens at the same screen position each time, so a mouse
+  // left resting over item 3 fires a stale `mouseenter` on reopen and
+  // silently overrides the keyboard-driven reset to the top item. Hover
+  // selection is only armed once the mouse actually moves after showing.
+  const mouseArmedRef = useRef(false);
 
   // Most recently used prompt floats to the top; everything else keeps its order.
   const displayList = useMemo(() => {
@@ -27,6 +32,7 @@ const PromptPicker: React.FC = () => {
       setPrompts(event.payload.prompts);
       setLastUsedPromptId(event.payload.last_used_prompt_id ?? null);
       setSelectedIndex(0);
+      mouseArmedRef.current = false;
     });
 
     const unlistenFocusPromise = getCurrentWindow().onFocusChanged(
@@ -35,9 +41,15 @@ const PromptPicker: React.FC = () => {
       },
     );
 
+    const onMouseMove = () => {
+      mouseArmedRef.current = true;
+    };
+    window.addEventListener("mousemove", onMouseMove);
+
     return () => {
       unlistenPromise.then((unlisten) => unlisten());
       unlistenFocusPromise.then((unlisten) => unlisten());
+      window.removeEventListener("mousemove", onMouseMove);
     };
   }, []);
 
@@ -96,7 +108,9 @@ const PromptPicker: React.FC = () => {
               key={`${prompt.id}-${index}`}
               data-index={index}
               className={`pp-item ${index === selectedIndex ? "selected" : ""}`}
-              onMouseEnter={() => setSelectedIndex(index)}
+              onMouseEnter={() => {
+                if (mouseArmedRef.current) setSelectedIndex(index);
+              }}
               onClick={() => confirm(index)}
             >
               {prompt.name}
