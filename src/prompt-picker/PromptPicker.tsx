@@ -12,9 +12,14 @@ const PromptPicker: React.FC = () => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
 
+  // Most recently used prompt floats to the top; everything else keeps its order.
   const displayList = useMemo(() => {
-    const lastUsed = prompts.find((p) => p.id === lastUsedPromptId);
-    return lastUsed ? [lastUsed, ...prompts] : prompts;
+    const idx = prompts.findIndex((p) => p.id === lastUsedPromptId);
+    if (idx <= 0) return prompts;
+    const reordered = [...prompts];
+    const [lastUsed] = reordered.splice(idx, 1);
+    reordered.unshift(lastUsed);
+    return reordered;
   }, [prompts, lastUsedPromptId]);
 
   useEffect(() => {
@@ -80,26 +85,30 @@ const PromptPicker: React.FC = () => {
     }
   };
 
+  const selectedPrompt = displayList[selectedIndex];
+
   return (
-    <div
-      className="pp-list"
-      ref={listRef}
-      tabIndex={0}
-      autoFocus
-      onKeyDown={handleKeyDown}
-    >
-      {displayList.map((prompt, index) => (
-        <div
-          key={`${prompt.id}-${index}`}
-          data-index={index}
-          className={`pp-item ${index === selectedIndex ? "selected" : ""}`}
-          onMouseEnter={() => setSelectedIndex(index)}
-          onClick={() => confirm(index)}
-        >
-          {index < 9 && <span className="pp-index">{index + 1}</span>}
-          <span className="pp-name">{prompt.name}</span>
+    <div className="pp-container" tabIndex={0} autoFocus onKeyDown={handleKeyDown}>
+      <div className="pp-body">
+        <div className="pp-list" ref={listRef}>
+          {displayList.map((prompt, index) => (
+            <div
+              key={`${prompt.id}-${index}`}
+              data-index={index}
+              className={`pp-item ${index === selectedIndex ? "selected" : ""}`}
+              onMouseEnter={() => setSelectedIndex(index)}
+              onClick={() => confirm(index)}
+            >
+              {prompt.name}
+            </div>
+          ))}
         </div>
-      ))}
+        <div className="pp-preview">{selectedPrompt?.prompt}</div>
+      </div>
+      <div className="pp-footer">
+        <span>Prompt library</span>
+        <span>Paste ⏎</span>
+      </div>
     </div>
   );
 };

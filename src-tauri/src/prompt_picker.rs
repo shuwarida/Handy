@@ -19,8 +19,8 @@ use tauri_nspanel::{
     tauri_panel, CollectionBehavior, ManagerExt, PanelBuilder, PanelLevel, StyleMask,
 };
 
-const PROMPT_PICKER_WIDTH: f64 = 320.0;
-const PROMPT_PICKER_HEIGHT: f64 = 360.0;
+const PROMPT_PICKER_WIDTH: f64 = 560.0;
+const PROMPT_PICKER_HEIGHT: f64 = 320.0;
 
 // Unlike the recording overlay's panel (which never wants keyboard focus), this
 // one must — arrow keys / digits / Enter drive the list. A plain focusable
